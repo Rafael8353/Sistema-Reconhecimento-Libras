@@ -31,7 +31,7 @@ Funciona em **Windows, Mac** (Apple Silicon ou Intel) **e Linux**. O jeito recom
 
 ### 1. Instale o Miniconda e baixe o projeto
 
-1. Instale o **Miniconda** pelo [site oficial](https://www.anaconda.com/docs/getting-started/miniconda/install). No Mac, escolha o instalador do seu processador (Apple Silicon/M1–M4 ou Intel).
+1. Instale o **Miniconda** seguindo o guia oficial do seu sistema, com imagens de cada tela: [Windows](https://www.anaconda.com/docs/getting-started/miniconda/install/windows-gui-install), [Mac](https://www.anaconda.com/docs/getting-started/miniconda/install/mac-gui-install) ou [Linux](https://www.anaconda.com/docs/getting-started/miniconda/install/linux-install). No Mac, escolha o instalador do seu processador (Apple Silicon/M1–M4 ou Intel). Pode aceitar as opções padrão.
 2. Baixe o projeto: no GitHub, clique em **Code → Download ZIP** e extraia, ou, com o Git instalado:
 
 ```bash
@@ -43,7 +43,7 @@ git clone https://github.com/Rafael8353/Sistema-Reconhecimento-Libras.git
 | Sistema | Como abrir |
 | --- | --- |
 | **Windows** | Dê dois cliques em `iniciar.bat`, na pasta do projeto |
-| **Mac** | Dê dois cliques em `iniciar.command`. Se o Mac bloquear, clique com o botão direito → **Abrir**, ou abra o Terminal na pasta do projeto e rode `bash iniciar.sh` |
+| **Mac** | Dê dois cliques em `iniciar.command`. Se o Mac bloquear, abra **Ajustes do Sistema → Privacidade e Segurança** e clique em **Abrir Mesmo Assim**, ou abra o Terminal, digite `bash ` e arraste o arquivo `iniciar.sh` para a janela |
 | **Linux** | No terminal, dentro da pasta do projeto: `bash iniciar.sh` |
 
 Na **primeira vez**, o arquivo cria o ambiente `libras` e instala as bibliotecas (de 5 a 10 minutos, com internet). Nas próximas, só abre o programa.
