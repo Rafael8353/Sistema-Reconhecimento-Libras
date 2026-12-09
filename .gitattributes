@@ -1,0 +1,4 @@
+# Mantem as quebras de linha certas para cada sistema, mesmo editando no Windows
+*.sh      text eol=lf
+*.command text eol=lf
+*.bat     text eol=crlf

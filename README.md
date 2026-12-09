@@ -27,29 +27,44 @@ Nenhuma imagem é salva: o sistema guarda apenas as coordenadas dos pontos da m�
 
 ## Instalação
 
-**Requisitos:** Windows 10 ou 11, uma webcam e **Python 3.11** ([download](https://www.python.org/downloads/release/python-3119/); na instalação, marque *Add python.exe to PATH*).
+Funciona em **Windows, Mac** (Apple Silicon ou Intel) **e Linux**. O jeito recomendado é pelo **Miniconda**, que instala sozinho a versão certa do Python e todas as bibliotecas, sem mexer no que já existe no computador.
 
-Abra o terminal (PowerShell ou o terminal do VS Code) e rode:
+### 1. Instale o Miniconda e baixe o projeto
+
+1. Instale o **Miniconda** pelo [site oficial](https://www.anaconda.com/docs/getting-started/miniconda/install). No Mac, escolha o instalador do seu processador (Apple Silicon/M1–M4 ou Intel).
+2. Baixe o projeto: no GitHub, clique em **Code → Download ZIP** e extraia, ou, com o Git instalado:
 
 ```bash
 git clone https://github.com/Rafael8353/Sistema-Reconhecimento-Libras.git
-cd Sistema-Reconhecimento-Libras
-
-python -m venv .venv
-.venv\Scripts\activate
-
-pip install -r requirements.txt
 ```
 
-> Sem o Git instalado, use **Code → Download ZIP** no GitHub, extraia a pasta e rode os comandos a partir de `python -m venv .venv`.
+### 2. Abra o programa
 
-## Como usar
+| Sistema | Como abrir |
+| --- | --- |
+| **Windows** | Dê dois cliques em `iniciar.bat`, na pasta do projeto |
+| **Mac** | Dê dois cliques em `iniciar.command`. Se o Mac bloquear, clique com o botão direito → **Abrir**, ou abra o Terminal na pasta do projeto e rode `bash iniciar.sh` |
+| **Linux** | No terminal, dentro da pasta do projeto: `bash iniciar.sh` |
 
-Com o ambiente ativado (`.venv\Scripts\activate`), inicie o aplicativo:
+Na **primeira vez**, o arquivo cria o ambiente `libras` e instala as bibliotecas (de 5 a 10 minutos, com internet). Nas próximas, só abre o programa.
+
+**Preferir o terminal?** Os mesmos passos, em qualquer sistema:
 
 ```bash
+conda env create -f environment.yml
+conda activate libras
 python scripts/gui_app.py
 ```
+
+### Avisos por sistema
+
+- **Mac:** na primeira vez que ligar a câmera, o Mac pede permissão. Se o vídeo não aparecer, abra **Ajustes do Sistema → Privacidade e Segurança → Câmera**, ative o **Terminal** (ou o VS Code, se rodar por ele) e abra o programa de novo. A voz usa o comando `say` do Mac; para falar em português, instale a voz *Luciana* em **Ajustes do Sistema → Acessibilidade → Conteúdo Falado**.
+- **Linux:** para ter voz, instale o espeak-ng (`sudo apt install espeak-ng`). A interface pode aparecer com fontes mais simples que no Windows e no Mac.
+- **Sem Miniconda (só Windows):** com o [Python 3.11](https://www.python.org/downloads/release/python-3119/) instalado, rode `py -3.11 -m venv .venv`, depois `.venv\Scripts\python -m pip install -r requirements.txt` e abra com `.venv\Scripts\python scripts\gui_app.py`.
+
+> No Mac e no Linux o projeto usa o MediaPipe 0.10.21, porque a versão 0.10.14, usada no Windows, não existe para Mac. Os modelos treinados são os mesmos; se o reconhecimento parecer pior nesses sistemas, treinar de novo na tela **Treinar** ajusta o modelo à versão instalada.
+
+## Como usar
 
 Clique em **▶ Ligar câmera**, no canto inferior esquerdo, e use as telas da barra lateral:
 
@@ -160,7 +175,11 @@ As confusões mais comuns são entre sinais parecidos, como F e T, M e N, e U, V
 │   ├── avaliacao.py         comparação de modelos e relatórios
 │   ├── contribuicoes.py     exportar e importar contribuições de dados
 │   └── ...                  módulos de apoio (coleta, voz, modos, etc.)
-└── requirements.txt         bibliotecas e versões
+├── environment.yml          ambiente do Miniconda (Python 3.11 + bibliotecas)
+├── requirements.txt         bibliotecas e versões
+├── iniciar.bat              abre o programa no Windows
+├── iniciar.command          abre o programa no Mac (dois cliques)
+└── iniciar.sh               abre o programa no Mac e no Linux (terminal)
 ```
 
 O arquivo `sistema_libras.db` (SQLite, com o histórico de treinos e avaliações) é criado automaticamente na primeira vez que um modelo é treinado.

@@ -1,11 +1,20 @@
-# Versões testadas com Python 3.11 no Windows
-mediapipe==0.10.14
-opencv-contrib-python==4.13.0.92
+# Bibliotecas do projeto (Python 3.11).
+#
+# O MediaPipe 0.10.14 não tem versão para Mac. No Mac e no Linux usamos o
+# 0.10.21, a versão mais nova que ainda tem a API "solutions" usada pelo
+# projeto; ela exige numpy 1.x, por isso o numpy e o OpenCV mudam junto.
+mediapipe==0.10.14; sys_platform == "win32"
+mediapipe==0.10.21; sys_platform != "win32"
+numpy==2.4.6; sys_platform == "win32"
+numpy==1.26.4; sys_platform != "win32"
+opencv-contrib-python==4.13.0.92; sys_platform == "win32"
+opencv-contrib-python==4.11.0.86; sys_platform != "win32"
 protobuf==4.25.3
-numpy==2.4.6
 pandas==3.0.3
 scikit-learn==1.9.0
 matplotlib==3.10.9
 customtkinter==6.0.0
 pillow==13.0.0
-pyttsx3==2.99
+# Voz: no Windows usa o pyttsx3; no Mac usa o comando "say" do sistema e no
+# Linux o espeak-ng (ver scripts/audio_async.py), que não precisam de pacote.
+pyttsx3==2.99; sys_platform == "win32"

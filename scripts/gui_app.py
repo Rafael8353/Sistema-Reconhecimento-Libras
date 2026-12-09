@@ -136,6 +136,14 @@ COR_PERIGO = "#ef4444"
 COR_PERIGO_HOVER = "#c93636"
 COR_VIDEO = "#0a0c10"
 
+# Fontes que existem em cada sistema (as demais vem do CustomTkinter)
+if sys.platform.startswith("win"):
+    FONTE_SISTEMA, FONTE_MONO = "Segoe UI", "Consolas"
+elif sys.platform == "darwin":
+    FONTE_SISTEMA, FONTE_MONO = "Helvetica Neue", "Menlo"
+else:
+    FONTE_SISTEMA, FONTE_MONO = "DejaVu Sans", "DejaVu Sans Mono"
+
 
 def caminho_dataset_estatico(rotulo):
     """numeros -> dados_numeros.csv, letras -> dados.csv."""
@@ -232,6 +240,10 @@ class CameraWorker:
             self.erro = (f"Não consegui abrir a câmera {self.indice}.\n\n"
                          "Verifique se outro programa está usando a câmera "
                          "ou escolha outra em Ajustes.")
+            if sys.platform == "darwin":
+                self.erro += ("\n\nNo Mac, permita o acesso à câmera em Ajustes do Sistema → "
+                              "Privacidade e Segurança → Câmera, para o Terminal (ou o VS Code), "
+                              "e abra o programa de novo.")
             self._encerrar()
             return
 
@@ -296,6 +308,9 @@ class AplicativoLibras(ctk.CTk):
         self.protocol("WM_DELETE_WINDOW", self._ao_fechar)
         if sys.platform.startswith("win"):
             self.after(0, lambda: self.state("zoomed"))  # abre maximizada no Windows
+        else:
+            # no Mac a janela as vezes abre atras do Terminal
+            self.after(300, lambda: (self.lift(), self.focus_force()))
 
         # --- estado geral ---
         self.motor = None
@@ -417,7 +432,7 @@ class AplicativoLibras(ctk.CTk):
         cartao.grid_propagate(False)
         label = tk.Label(cartao, bg=COR_VIDEO, fg=COR_SUAVE, bd=0, highlightthickness=0,
                          text="Câmera desligada\n\nclique em  ▶ Ligar câmera  na barra lateral",
-                         font=("Segoe UI", 13), justify="center")
+                         font=(FONTE_SISTEMA, 13), justify="center")
         label.pack(fill="both", expand=True, padx=10, pady=10)
         label._cartao = cartao
         return cartao, label
@@ -773,7 +788,7 @@ class AplicativoLibras(ctk.CTk):
             progress_color=COR_DESTAQUE, fg_color=COR_CARTAO_2)
 
         self.caixa_log_ferramentas = ctk.CTkTextbox(
-            pagina, height=180, font=ctk.CTkFont(family="Consolas", size=12),
+            pagina, height=180, font=ctk.CTkFont(family=FONTE_MONO, size=12),
             fg_color=COR_CARTAO, corner_radius=12, text_color=COR_SUAVE)
         self.caixa_log_ferramentas.insert("1.0", "Nenhuma tarefa executada ainda.")
         self.caixa_log_ferramentas.configure(state="disabled")

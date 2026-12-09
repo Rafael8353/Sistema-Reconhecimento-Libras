@@ -25,12 +25,52 @@ Historico do bug "fala a primeira letra e depois emudece" (Windows):
     que as falas saem na ordem certa e nunca duas ao mesmo tempo (o
     despachante so pega a proxima fala da fila depois que a thread da
     fala anterior realmente terminou - thread.join()).
+
+Outros sistemas
+---------------
+O pyttsx3 e usado so no Windows. No Mac, o driver dele depende do PyObjC e
+costuma travar fora da thread principal; por isso usamos o comando "say",
+que ja vem no macOS (com a voz em portugues "Luciana", se instalada). No
+Linux usamos o espeak-ng (ou espeak), instalado pelo gerenciador de pacotes
+da distribuicao. Sem nenhum mecanismo disponivel, o programa continua
+funcionando, so que sem voz (avisa uma vez no terminal).
 """
 
 import queue
+import shutil
+import subprocess
+import sys
 import threading
 
-import pyttsx3
+
+def _falar_windows(texto):
+    import pyttsx3  # importado aqui: o pacote so e instalado no Windows
+    engine = pyttsx3.init()
+    engine.say(texto)
+    engine.runAndWait()
+    engine.stop()
+
+
+def _falar_mac(texto):
+    # tenta a voz em portugues; se ela nao estiver instalada, usa a padrao
+    resultado = subprocess.run(["say", "-v", "Luciana", texto], capture_output=True)
+    if resultado.returncode != 0:
+        subprocess.run(["say", texto], capture_output=True)
+
+
+def _falar_linux(texto):
+    programa = shutil.which("espeak-ng") or shutil.which("espeak")
+    if programa is None:
+        raise RuntimeError("instale o espeak-ng para ter voz (ex.: sudo apt install espeak-ng)")
+    subprocess.run([programa, "-v", "pt-br", texto], capture_output=True)
+
+
+if sys.platform.startswith("win"):
+    _falar_no_sistema = _falar_windows
+elif sys.platform == "darwin":
+    _falar_no_sistema = _falar_mac
+else:
+    _falar_no_sistema = _falar_linux
 
 
 class FalanteAssincrono:
@@ -57,12 +97,11 @@ class FalanteAssincrono:
 
     def _falar_uma_vez(self, texto):
         try:
-            engine = pyttsx3.init()
-            engine.say(texto)
-            engine.runAndWait()
-            engine.stop()
+            _falar_no_sistema(texto)
         except Exception as e:
-            print(f"Aviso: falha ao tentar falar '{texto}' ({e}).")
+            if not getattr(self, "_ja_avisou", False):
+                print(f"Aviso: a voz nao esta disponivel ({e}). O programa segue sem audio.")
+                self._ja_avisou = True
 
     def falar(self, texto):
         self._fila.put(texto)

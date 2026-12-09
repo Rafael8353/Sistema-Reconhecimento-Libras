@@ -1,0 +1,17 @@
+# Ambiente conda do projeto (Windows, Mac e Linux).
+#
+#   conda env create -f environment.yml
+#   conda activate libras
+#   python scripts/gui_app.py
+#
+# Ou use os arquivos iniciar.bat (Windows) / iniciar.command (Mac) / iniciar.sh,
+# que fazem tudo isso sozinhos.
+name: libras
+channels:
+  - conda-forge
+  - nodefaults   # nao usa o canal padrao da Anaconda (evita pedir aceite de termos)
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - -r requirements.txt
