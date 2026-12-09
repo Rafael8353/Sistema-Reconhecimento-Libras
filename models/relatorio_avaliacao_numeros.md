@@ -1,6 +1,6 @@
 # Relatorio de avaliacao - Sistema de Reconhecimento de Libras
 
-Gerado em 12/11/2026 02:07:10
+Gerado em 08/12/2026 23:27:30
 
 ## 1. Resumo do dataset
 
@@ -28,18 +28,35 @@ Gerado em 12/11/2026 02:07:10
 
 Mesmas metricas calculadas para todos os modelos, sobre o dataset inteiro:
 
-| Modelo | Acuracia | F1 (macro) | Log Loss | AUC-ROC (OvR) |
-|---|---|---|---|---|
-| MLP (rede neural) | 99.59% (+/- 0.12) | 0.9956 | 0.0265 | 0.9992 |
-| RandomForest | 99.34% (+/- 0.30) | 0.9931 | 0.0643 | 0.9995 |
-| KNN (k=5) | 98.99% (+/- 0.70) | 0.9887 | 0.0893 | 0.9985 |
+| Modelo | Acuracia | F1 (macro) | MCC | Log Loss | AUC-ROC (OvR) |
+|---|---|---|---|---|---|
+| MLP (rede neural) | 99.59% (+/- 0.12) | 0.9956 | 0.9955 | 0.0265 | 0.9992 |
+| RandomForest | 99.34% (+/- 0.30) | 0.9931 | 0.9926 | 0.0643 | 0.9995 |
+| CNN 1D (pontos da mao) | 99.19% (+/- 0.44) | 0.9916 | 0.9910 | 0.0324 | 0.9996 |
+| KNN (k=5) | 98.99% (+/- 0.70) | 0.9887 | 0.9887 | 0.0893 | 0.9985 |
 
-### 2.1 Validacao em blocos de tempo (sem vazamento de quadros vizinhos)
+MCC (coeficiente de correlacao de Matthews): vai de -1 a 1 (1 = acerta tudo, 0 = igual a chutar). Usa a matriz de confusao inteira, entao nao fica inflado quando uma classe tem mais amostras que as outras.
+
+### 2.1 Comparacao entre modelos na validacao em blocos de tempo
+
+Mesmos modelos, agora deixando de fora blocos inteiros de tempo em cada dobra (estimativa mais proxima do uso real). Media +/- desvio padrao entre as 5 dobras; a variancia e o desvio padrao ao quadrado. 'Treino' e a acuracia no proprio conjunto de treino; a diferenca treino - validacao indica sobreajuste.
+
+| Modelo | Acuracia | Variancia (pp^2) | F1 (macro) | MCC | Log Loss | AUC-ROC | Treino | Treino - validacao |
+|---|---|---|---|---|---|---|---|---|
+| CNN 1D (pontos da mao) | 99.09% (+/- 0.52) | 0.27 | 0.9907 (+/- 0.0054) | 0.9898 (+/- 0.0058) | 0.0432 | 0.9995 | 99.95% | 0.86 pp |
+| RandomForest | 98.99% (+/- 0.51) | 0.26 | 0.9853 (+/- 0.0134) | 0.9887 (+/- 0.0056) | 0.1098 | 0.9994 | 100.00% | 1.01 pp |
+| MLP (rede neural) | 98.83% (+/- 0.38) | 0.14 | 0.9874 (+/- 0.0048) | 0.9870 (+/- 0.0042) | 0.0515 | 0.9990 | 99.94% | 1.10 pp |
+| KNN (k=5) | 95.34% (+/- 3.35) | 11.22 | 0.9460 (+/- 0.0380) | 0.9494 (+/- 0.0350) | 0.5606 | 0.9917 | 99.53% | 4.19 pp |
+
+Resultado de cada dobra: `desempenho_por_dobra_numeros.csv`.
+
+### 2.2 Random Forest na validacao em blocos de tempo (por classe)
 
 As amostras sao gravadas em sequencia e quadros vizinhos ficam quase identicos; na validacao aleatoria acima eles aparecem em treino e teste ao mesmo tempo, o que torna o resultado otimista. Aqui, cada dobra deixa de fora blocos inteiros de tempo (GroupKFold, 5 dobras), estimativa mais proxima do uso real (Random Forest):
 
 - Acuracia (blocos de tempo): 98.99%
 - F1 macro (blocos de tempo): 0.9893
+- MCC (blocos de tempo): 0.9886
 
 | Classe | Precisao | Recall | F1-score | Suporte |
 |---|---|---|---|---|
@@ -117,6 +134,22 @@ Veja a imagem `matriz_confusao.png` para o mapa completo de confusoes.
 
 **Ainda nao e possivel responder isso com confianca**: o dataset atual tem praticamente uma unica pessoa registrada (Rafael). O orientador pediu a coleta de sinais de 3 ou 4 pessoas diferentes justamente para permitir esta analise (testar se o modelo generaliza para maos/estilos diferentes, em vez de ter decorado as caracteristicas de uma unica pessoa). Assim que houver dados de mais pessoas, basta rodar este script novamente: essa secao passa a ser preenchida automaticamente com uma validacao 'deixe uma pessoa de fora' (treina com todas as pessoas menos uma, testa na pessoa deixada de fora).
 
-## 6. Aumentar a quantidade/diversidade de dados melhora os resultados?
+## 6. Aumentar a quantidade de dados melhora os resultados? (curva de aprendizado)
 
-Esta pergunta so pode ser respondida comparando este relatorio com um novo relatorio gerado apos a coleta de mais amostras/pessoas: rode `python scripts/avaliacao.py` novamente depois de expandir o dataset e compare a secao 2 (comparacao entre modelos) e a secao 3 (metricas por letra) entre as duas versoes do relatorio.
+Random Forest treinado com uma fracao dos blocos de treino de cada sessao, sempre validado nos mesmos blocos deixados de fora (5 dobras, media +/- desvio padrao):
+
+| Fracao do treino | Amostras (media) | Acuracia treino | Acuracia validacao |
+|---|---|---|---|
+| 10% | 197 | 100.00% (+/- 0.00) | 70.80% (+/- 7.37) |
+| 20% | 389 | 100.00% (+/- 0.00) | 92.30% (+/- 3.16) |
+| 35% | 586 | 100.00% (+/- 0.00) | 97.26% (+/- 1.03) |
+| 50% | 789 | 100.00% (+/- 0.00) | 97.41% (+/- 1.45) |
+| 65% | 992 | 100.00% (+/- 0.00) | 98.23% (+/- 0.99) |
+| 80% | 1188 | 100.00% (+/- 0.00) | 98.53% (+/- 0.87) |
+| 100% | 1578 | 100.00% (+/- 0.00) | 98.99% (+/- 0.51) |
+
+De 10% para 100% dos dados a acuracia de validacao mudou +28.18 pontos percentuais; no ultimo trecho da curva (80% -> 100%) mudou +0.46 pp. Com todos os dados, a diferenca treino - validacao e de 1.01 pp (o treino fica perto de 100% porque o Random Forest praticamente memoriza o treino; uma diferenca grande indica variancia alta/sobreajuste, uma diferenca pequena com acuracia baixa indicaria vies alto/modelo simples demais).
+
+Imagem: `curva_aprendizado_numeros.png`.
+
+Observacao: a curva mede o efeito de MAIS QUADROS da mesma pessoa. O efeito de mais PESSOAS so aparece na secao 5, depois da coleta com outros voluntarios.

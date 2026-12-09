@@ -154,7 +154,16 @@ Validação cruzada em blocos de tempo, que mantém trechos inteiros de gravaç�
 | Letras estáticas | 7.303 | 97,95% |
 | Numerais | 1.973 | 98,99% |
 
-As confusões mais comuns são entre sinais parecidos, como F e T, M e N, e U, V e R. O relatório completo, com a comparação entre Random Forest, KNN e MLP e as métricas de cada letra, fica em [`models/relatorio_avaliacao.md`](models/relatorio_avaliacao.md).
+As confusões mais comuns são entre sinais parecidos, como F e T, M e N, e U, V e R.
+
+O relatório completo fica em [`models/relatorio_avaliacao.md`](models/relatorio_avaliacao.md). Ele traz:
+
+- comparação entre Random Forest, KNN, MLP e uma rede neural convolucional (CNN 1D sobre os 21 pontos da mão), com acurácia, F1, MCC, log loss e AUC-ROC;
+- média, desvio padrão e variância de cada modelo entre as dobras da validação, e a diferença entre a acurácia de treino e de validação;
+- curva de aprendizado ([`models/curva_aprendizado.png`](models/curva_aprendizado.png)), que mostra quanto a acurácia melhora com mais dados;
+- métricas por letra e matrizes de confusão.
+
+Na validação em blocos, a CNN chegou a 98,80% nas letras, acima do Random Forest. O programa continua usando o Random Forest porque ele não exige o PyTorch, que é uma biblioteca grande, e treina em segundos.
 
 ## Estrutura do projeto
 
@@ -173,6 +182,7 @@ As confusões mais comuns são entre sinais parecidos, como F e T, M e N, e U, V
 │   ├── treinamento.py       treino de letras e numerais
 │   ├── treinamento_dinamico.py  treino dos sinais com movimento
 │   ├── avaliacao.py         comparação de modelos e relatórios
+│   ├── cnn_landmarks.py     rede convolucional usada na comparação (opcional)
 │   ├── contribuicoes.py     exportar e importar contribuições de dados
 │   └── ...                  módulos de apoio (coleta, voz, modos, etc.)
 ├── environment.yml          ambiente do Miniconda (Python 3.11 + bibliotecas)
@@ -191,9 +201,11 @@ O arquivo `sistema_libras.db` (SQLite, com o histórico de treinos e avaliaçõe
 | --- | --- |
 | `python scripts/treinamento.py` | Treina o modelo de letras (`--modo numeros` para os numerais) |
 | `python scripts/treinamento_dinamico.py` | Treina o modelo dos sinais com movimento |
-| `python scripts/avaliacao.py` | Gera o relatório de avaliação (`--modo numeros` para os numerais) |
+| `python scripts/avaliacao.py` | Gera o relatório de avaliação (`--modo numeros` para os numerais, `--sem-cnn` para pular a CNN) |
 | `python scripts/remover_amostras.py --letra A --pessoa Nome` | Apaga amostras de uma letra, com backup |
 | `python scripts/main.py` | Versão simples do tradutor, numa janela do OpenCV |
+
+A CNN só entra no relatório se o PyTorch estiver instalado (`pip install torch`). Sem ele, o relatório é gerado normalmente com os outros três modelos.
 
 </details>
 
